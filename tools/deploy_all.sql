@@ -16831,6 +16831,12 @@ IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name='FK_AR_HelpCall')
   ALTER TABLE dbo.AppointmentRequests ADD CONSTRAINT FK_AR_HelpCall FOREIGN KEY (HelpCallId) REFERENCES dbo.HelpCalls (CallId);
 GO
 
+-- The background job (1HMSAPI UnclaimedDoctorsBackgroundService) starts OFF; switch it on in the CMS Night Jobs panel once the
+-- request_* WhatsApp templates are approved in Meta.
+IF OBJECT_ID('dbo.JobSettings','U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.JobSettings WHERE JobName = N'UnclaimedDoctors')
+    INSERT INTO dbo.JobSettings (JobName, LastExecutionDateUTC, IsActive) VALUES (N'UnclaimedDoctors', NULL, 0);
+GO
+
 PRINT 'unclaimed_doctors_2026_11: tables ready';
 GO
 

@@ -13,3 +13,5 @@ IF OBJECT_ID('dbo.UnclaimedChambers','U') IS NOT NULL DROP TABLE dbo.UnclaimedCh
 IF OBJECT_ID('dbo.UnclaimedDoctors','U') IS NOT NULL DROP TABLE dbo.UnclaimedDoctors;
 IF OBJECT_ID('dbo.UnclaimedClinics','U') IS NOT NULL DROP TABLE dbo.UnclaimedClinics;
 GO
+IF OBJECT_ID('dbo.JobSettings','U') IS NOT NULL DELETE FROM dbo.JobSettings WHERE JobName = N'UnclaimedDoctors';
+GO

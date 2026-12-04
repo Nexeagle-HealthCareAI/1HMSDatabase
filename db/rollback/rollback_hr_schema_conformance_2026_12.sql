@@ -36,3 +36,20 @@ CLOSE d; DEALLOCATE d;
 IF COL_LENGTH('dbo.HrEmployeeCredentials', 'PalsExpiryDate') IS NOT NULL
     ALTER TABLE dbo.HrEmployeeCredentials DROP COLUMN PalsExpiryDate;
 GO
+
+-- Section 7 defaults on legacy columns the API does not map. The columns themselves are untouched.
+DECLARE @lt SYSNAME, @lk SYSNAME, @lsql NVARCHAR(400);
+DECLARE ld CURSOR LOCAL FAST_FORWARD FOR
+    SELECT OBJECT_NAME(dc.parent_object_id), dc.name FROM sys.default_constraints dc
+    WHERE dc.name LIKE N'DF[_]Hr%[_]Legacy' AND OBJECT_NAME(dc.parent_object_id) LIKE N'Hr%';
+OPEN ld; FETCH NEXT FROM ld INTO @lt, @lk;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @lsql = N'ALTER TABLE dbo.' + QUOTENAME(@lt) + N' DROP CONSTRAINT ' + QUOTENAME(@lk) + N';';
+    EXEC sp_executesql @lsql;
+    FETCH NEXT FROM ld INTO @lt, @lk;
+END
+CLOSE ld; DEALLOCATE ld;
+GO
+-- Section 6 columns (missing columns of the canonical CREATE scripts, such as HrEmployees.UserId) are
+-- part of the HR schema the API needs and are deliberately left in place.

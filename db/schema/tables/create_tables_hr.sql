@@ -11,7 +11,7 @@ BEGIN
         LastName NVARCHAR(100) NOT NULL,
         UserId UNIQUEIDENTIFIER NULL,
         Gender NVARCHAR(20) NOT NULL,
-        DateOfBirth DATE NOT NULL,
+        DateOfBirth DATE NULL,
         BloodGroup NVARCHAR(10) NULL,
         ContactNumber NVARCHAR(20) NOT NULL,
         Email NVARCHAR(150) NULL,

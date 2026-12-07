@@ -258,11 +258,14 @@ WHEN MATCHED AND t.IsAllowed = 0 THEN UPDATE SET IsAllowed = 1;
 
 -- HR suite (1HR): the API gates HrController / HrBiometricController on these keys. Payroll
 -- (run, payslips, bank export, tax profile, consultant fees) needs hr.manage_payroll and leave
--- approval needs hr.manage_leaves; without them every caller got 403. Admin + AdminDoctor only.
+-- approval needs hr.manage_leaves; without them every caller got 403. Attendance and readers need
+-- hr.manage_attendance, shifts and duties hr.manage_roster, and salary figures hr.view_salaries.
+-- Admin + AdminDoctor only; HR managers get theirs from the "Who can do what" screen.
 MERGE dbo.RolePermissions AS t
 USING (SELECT r.RoleID, v.PermissionKey
        FROM @Roles r
-       CROSS JOIN (VALUES (N'hr.manage_employees'),(N'hr.view_dashboard'),(N'hr.manage_payroll'),(N'hr.manage_leaves')) v(PermissionKey)
+       CROSS JOIN (VALUES (N'hr.manage_employees'),(N'hr.view_dashboard'),(N'hr.manage_payroll'),(N'hr.manage_leaves'),
+                         (N'hr.manage_attendance'),(N'hr.manage_roster'),(N'hr.view_salaries')) v(PermissionKey)
        WHERE r.RoleName IN (N'Admin', N'AdminDoctor')) AS s
   ON t.RoleID = s.RoleID AND t.PermissionKey = s.PermissionKey
 WHEN NOT MATCHED THEN INSERT(RoleID, PermissionKey, IsAllowed) VALUES (s.RoleID, s.PermissionKey, 1)

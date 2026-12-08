@@ -84,7 +84,35 @@ WHEN MATCHED AND (ISNULL(t.[Description],N'') <> s.[Description] OR t.IsActive =
     (N'Diabetology',N'Insulin Therapy Specialist',N'Insulin management and education'),
     (N'Infectious Diseases',N'Tropical Medicine',N'Diseases common to tropical regions'),
     (N'Family Medicine',N'Primary Care Physician',N'Comprehensive family care'),
-    (N'Critical Care',N'Intensivist',N'ICU and critical condition care')
+    (N'Critical Care',N'Intensivist',N'ICU and critical condition care'),
+    -- One general choice per department, so every doctor finds a fitting speciality at sign-up
+    (N'General Medicine',N'General Physician',N'General adult medical care'),
+    (N'General Surgery',N'General Surgeon',N'General surgical care'),
+    (N'Pediatrics',N'General Pediatrician',N'General care of children'),
+    (N'Gynecology',N'Gynecologist',N'General gynecological care'),
+    (N'Obstetrics',N'Obstetrician',N'Pregnancy and delivery care'),
+    (N'Dermatology',N'Dermatologist',N'General skin care'),
+    (N'Orthopedics',N'Orthopedic Surgeon',N'General bone and joint care'),
+    (N'ENT',N'ENT Specialist',N'General ear, nose and throat care'),
+    (N'Dentistry',N'General Dentist',N'General dental care'),
+    (N'Ophthalmology',N'Ophthalmologist',N'General eye care'),
+    (N'Cardiology',N'Cardiologist',N'General heart care'),
+    (N'Neurology',N'Neurologist',N'General brain and nerve care'),
+    (N'Gastroenterology',N'Gastroenterologist',N'General digestive care'),
+    (N'Pulmonology',N'Pulmonologist',N'General lung care'),
+    (N'Nephrology',N'Nephrologist',N'General kidney care'),
+    (N'Urology',N'Urologist',N'General urinary care'),
+    (N'Endocrinology',N'Endocrinologist',N'General hormone care'),
+    (N'Diabetology',N'Diabetologist',N'General diabetes care'),
+    (N'Psychiatry',N'Psychiatrist',N'General mental health care'),
+    (N'Oncology',N'Oncologist',N'General cancer care'),
+    (N'Radiology',N'Radiologist',N'General diagnostic imaging'),
+    (N'Pathology',N'Pathologist',N'General laboratory diagnosis'),
+    (N'Anesthesiology',N'Anesthesiologist',N'General anesthesia care'),
+    (N'Hematology',N'Hematologist',N'General blood disorder care'),
+    (N'Emergency Medicine',N'Emergency Physician',N'General emergency care'),
+    (N'Physiotherapy',N'Physiotherapist',N'General physical therapy'),
+    (N'Infectious Diseases',N'Infectious Disease Specialist',N'General infection care')
   ) z(DeptName, SpecName, SpecDesc)
 )
 INSERT INTO dbo.Specializations (SpecializationID, DepartmentID, HospitalID, [Name], [Description], IsActive, CreatedAt)

@@ -115,17 +115,21 @@ WHEN MATCHED AND (ISNULL(t.[Description],N'') <> s.[Description] OR t.IsActive =
     (N'Infectious Diseases',N'Infectious Disease Specialist',N'General infection care')
   ) z(DeptName, SpecName, SpecDesc)
 )
-INSERT INTO dbo.Specializations (SpecializationID, DepartmentID, HospitalID, [Name], [Description], IsActive, CreatedAt)
-SELECT NEWID(), d.DepartmentID, NULL, s.SpecName, s.SpecDesc, 1, SYSUTCDATETIME()
-FROM s
-JOIN dbo.Departments d
-  ON d.HospitalID IS NULL AND d.[Name] = s.DeptName
-WHERE NOT EXISTS (
-  SELECT 1 FROM dbo.Specializations x
-   WHERE x.HospitalID IS NULL
-     AND x.DepartmentID = d.DepartmentID
-     AND x.[Name] = s.SpecName
-);
+-- A standard name may already be there, typed by a user on a profile or switched off. Skipping it would leave the
+-- department without that choice at sign-up (which lists standard, active rows only), so it is restored instead.
+MERGE dbo.Specializations AS t
+USING (
+  SELECT d.DepartmentID, s.SpecName, s.SpecDesc
+  FROM s
+  JOIN dbo.Departments d
+    ON d.HospitalID IS NULL AND d.[Name] = s.DeptName
+) AS src
+   ON t.HospitalID IS NULL AND t.DepartmentID = src.DepartmentID AND t.[Name] = src.SpecName
+WHEN NOT MATCHED BY TARGET THEN
+  INSERT (SpecializationID, DepartmentID, HospitalID, [Name], [Description], IsActive, CreatedAt)
+  VALUES (NEWID(), src.DepartmentID, NULL, src.SpecName, src.SpecDesc, 1, SYSUTCDATETIME())
+WHEN MATCHED AND (t.IsActive = 0 OR t.CreatedByUserID IS NOT NULL) THEN
+  UPDATE SET t.[Name] = src.SpecName, t.[Description] = src.SpecDesc, t.IsActive = 1, t.CreatedByUserID = NULL;
 
 
 ------------------------------------------------------------

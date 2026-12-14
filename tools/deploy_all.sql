@@ -16912,6 +16912,83 @@ GO
 
 GO
 
+-- ---------------------------------------------------------------------
+-- FILE: db/schema/migrations/unclaimed_doctors_contacts_2026_12.sql
+-- ---------------------------------------------------------------------
+SET QUOTED_IDENTIFIER ON; SET ANSI_NULLS ON;
+GO
+-- 2026-12: Contact numbers for the team on unclaimed doctors. Up to three of the doctor's own numbers, and up to three more numbers
+-- for a clinic besides its published reception number, all optional. They are for staff to call and never appear on Doctor Dekho;
+-- a claim's WhatsApp code never goes to them (it goes only to the clinic's published mobile, see unclaimed_doctors_claims_2026_12.sql).
+-- Stored as the numbers separated by "; ". Safe to run more than once. Run after unclaimed_doctors_claims_2026_12.sql and BEFORE
+-- deploying the API. Rollback: db/rollback/rollback_unclaimed_doctors_contacts_2026_12.sql.
+SET NOCOUNT ON;
+GO
+
+IF COL_LENGTH('dbo.UnclaimedDoctors','ContactPhones') IS NULL
+  ALTER TABLE dbo.UnclaimedDoctors ADD ContactPhones NVARCHAR(100) NULL;   -- the doctor's own numbers, team only
+GO
+IF COL_LENGTH('dbo.UnclaimedClinics','OtherPhones') IS NULL
+  ALTER TABLE dbo.UnclaimedClinics ADD OtherPhones NVARCHAR(100) NULL;     -- more clinic numbers, team only
+GO
+
+PRINT 'unclaimed_doctors_contacts_2026_12: ready';
+GO
+
+GO
+
+-- ---------------------------------------------------------------------
+-- FILE: db/schema/migrations/unclaimed_doctors_mobilecheck_2026_12.sql
+-- ---------------------------------------------------------------------
+SET QUOTED_IDENTIFIER ON; SET ANSI_NULLS ON;
+GO
+-- 2026-12: Appointment requests without the WhatsApp code. A patient can now ask for an unclaimed doctor by giving a name and a
+-- mobile number, with no one-time code. Such a request is marked here as not verified: it never goes to the clinic straight away
+-- and no WhatsApp message goes to the number until the team has called the patient. Requests made after the WhatsApp sign-in
+-- stay verified (the default). Safe to run more than once. Run after unclaimed_doctors_contacts_2026_12.sql and BEFORE deploying
+-- the API. Rollback: db/rollback/rollback_unclaimed_doctors_mobilecheck_2026_12.sql.
+SET NOCOUNT ON;
+GO
+
+IF COL_LENGTH('dbo.AppointmentRequests','MobileVerified') IS NULL
+  ALTER TABLE dbo.AppointmentRequests ADD MobileVerified BIT NOT NULL CONSTRAINT DF_AR_MobileVerified DEFAULT 1;
+GO
+
+PRINT 'unclaimed_doctors_mobilecheck_2026_12: ready';
+GO
+
+GO
+
+-- ---------------------------------------------------------------------
+-- FILE: db/schema/migrations/create_doctor_review_table__add_visit.sql
+-- ---------------------------------------------------------------------
+SET QUOTED_IDENTIFIER ON; SET ANSI_NULLS ON;
+GO
+-- =============================================================================
+-- Migration: Doctor review from a Doctor Dekho visit
+-- Description: Adds DoctorReviews.ApptId and IsVisitVerified. A rating given from the visit page after the
+--              doctor marked a Doctor Dekho booking complete carries its appointment, is shown on Doctor Dekho
+--              as "Visited through Doctor Dekho", and one appointment can be rated once (filtered unique index).
+--              Older and doctor-page ratings keep ApptId NULL and IsVisitVerified 0.
+-- Named to sort after create_doctor_review_table.sql (migrations apply in filename order). Run BEFORE deploying the
+--              1HMS API. Rollback: db/rollback/rollback_create_doctor_review_table__add_visit.sql.
+-- =============================================================================
+
+IF OBJECT_ID('dbo.DoctorReviews', 'U') IS NOT NULL
+BEGIN
+    IF COL_LENGTH('dbo.DoctorReviews', 'ApptId') IS NULL
+        ALTER TABLE dbo.DoctorReviews ADD ApptId UNIQUEIDENTIFIER NULL;
+    IF COL_LENGTH('dbo.DoctorReviews', 'IsVisitVerified') IS NULL
+        ALTER TABLE dbo.DoctorReviews ADD IsVisitVerified BIT NOT NULL CONSTRAINT DF_DoctorReviews_IsVisitVerified DEFAULT (0);
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_DoctorReviews_ApptId' AND object_id = OBJECT_ID('dbo.DoctorReviews'))
+    CREATE UNIQUE INDEX UX_DoctorReviews_ApptId ON dbo.DoctorReviews (ApptId) WHERE ApptId IS NOT NULL;
+GO
+
+GO
+
 -- #####################################################################
 -- ##  SECTION: INDEXES
 -- #####################################################################
